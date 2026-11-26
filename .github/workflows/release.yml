@@ -1,0 +1,39 @@
+name: release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+env:
+  RCLONE_VERSION: v1.76.0
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The device runs busybox awk, so test with it
+      - name: Test
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq busybox
+          sh tests/test_mkfilelist.sh "busybox awk"
+
+      - name: Build package
+        run: |
+          Z=rclone-$RCLONE_VERSION-linux-arm.zip
+          curl -fsSLO "https://downloads.rclone.org/$RCLONE_VERSION/$Z"
+          curl -fsSL "https://downloads.rclone.org/$RCLONE_VERSION/SHA256SUMS" | grep " $Z\$" | sha256sum -c -
+          mkdir dist
+          cp -r applications dist/
+          unzip -j "$Z" '*/rclone' -d dist/applications/gdrive-sync
+          curl -fsSL https://curl.se/ca/cacert.pem -o dist/applications/gdrive-sync/cacert.pem
+          (cd dist && zip -r "../pb-gdrive-sync-$GITHUB_REF_NAME.zip" applications)
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "pb-gdrive-sync-$GITHUB_REF_NAME.zip" --generate-notes

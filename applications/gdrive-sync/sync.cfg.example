@@ -1,0 +1,15 @@
+# rclone remote folder to mirror (one-way: remote -> device)
+REMOTE="gdrive:Books"
+
+# Dedicated local folder. EVERYTHING in it that is not selected for the device gets deleted.
+LOCAL="/mnt/ext1/Books"
+
+# Google Sheet with Drive links (files or folders) that must not go to the device.
+# rclone exports the sheet as CSV, so the name ends with ".csv" here.
+BLACKLIST="gdrive:Books/pocketbook_blacklist.csv"
+
+# Safety net: if a sync would delete more files than this, nothing is changed
+MAX_DELETE=50
+
+# Turn Wi-Fi off after sync if this script had to turn it on
+WIFI_OFF_AFTER=1

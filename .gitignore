@@ -1,0 +1,7 @@
+applications/gdrive-sync/sync.cfg
+applications/gdrive-sync/rclone
+applications/gdrive-sync/rclone.conf
+applications/gdrive-sync/cacert.pem
+applications/gdrive-sync/last-*
+dist/
+*.zip
